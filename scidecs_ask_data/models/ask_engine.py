@@ -684,7 +684,7 @@ class AskDataEngine(models.AbstractModel):
         for row in rows[:plan["limit"]]:
             result["rows"].append([self._group_cell(g, row[i]) for i, g in enumerate(groups)]
                                   + [figure(m, row[len(groups) + i]) for i, m in enumerate(measures)])
-        if groups and len(result["rows"]) > 1 and not any(g["type"] == "many2many" for g in groups):
+        if groups and len(rows) > 1 and not any(g["type"] == "many2many" for g in groups):
             # Only sums and counts can be totalled; an average of averages would be wrong.
             totals = Model._read_group(domain, [], aggregates)[0]
             cells = [figure(m, totals[i]) if m["aggregate"] in ("sum", "count") else {"value": None, "text": ""}

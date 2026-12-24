@@ -36,7 +36,7 @@ class AskDataCase(TransactionCase):
         cls.india, cls.uae = cls.env.ref("base.in"), cls.env.ref("base.ae")
         cls.partners = cls.env["res.partner"].create([
             {"name": "ZZAsk Alpha", "ref": "ASKTEST", "country_id": cls.india.id, "city": "Pune"},
-            {"name": "ZZAsk Beta", "ref": "ASKTEST", "country_id": cls.india.id, "city": "Mumbai", "is_company": True},
+            {"name": "ZZAsk Beta", "ref": "ASKTEST", "country_id": cls.india.id, "city": "Mumbai", "employee": True},
             {"name": "ZZAsk Gamma", "ref": "ASKTEST", "country_id": cls.uae.id, "city": "Dubai"},
             {"name": "ZZAsk Delta", "ref": "ASKTEST"},
         ])

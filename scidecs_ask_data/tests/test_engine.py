@@ -49,7 +49,7 @@ class TestEngine(AskDataCase):
         self.assertEqual(rows, [["4"]])
 
     def test_plain_list_and_order(self):
-        rows, _result, _plan = self.rows(group_by=[], measures=[], columns=["name", "country_id", "is_company"],
+        rows, _result, _plan = self.rows(group_by=[], measures=[], columns=["name", "country_id", "employee"],
                                          order=[{"field": "name", "direction": "desc"}], limit=2)
         self.assertEqual([row[0] for row in rows], ["ZZAsk Gamma", "ZZAsk Delta"])
         self.assertEqual(rows[0][1:], ["United Arab Emirates", "No"])
@@ -62,8 +62,8 @@ class TestEngine(AskDataCase):
     def test_filters(self):
         for expected, leaf in [
             (2, where("country_id", "equals", "india")), (1, where("country_id", "is_not_set")),
-            (3, where("country_id", "is_set")), (1, where("is_company", "equals", "true")),
-            (3, where("is_company", "not_equals", "true")), (1, where("city", "contains", "mumb")),
+            (3, where("country_id", "is_set")), (1, where("employee", "equals", "true")),
+            (3, where("employee", "not_equals", "true")), (1, where("city", "contains", "mumb")),
             (3, where("country_id", "contains", "ind", "emirates")), (4, where("create_date", "in_period", "today")),
             (0, where("create_date", "less", "today")), (4, where("create_date", "greater", "today-1")),
             (0, where("city", "contains", "%")), (0, where("name", "contains", "_")),
@@ -136,7 +136,7 @@ class TestEngine(AskDataCase):
         self.refused(filters=[where("name", "equals")])
         self.refused(filters=[where("name", "equals", " ")])
         self.refused(filters=[where("name", "in_period", "today")])
-        self.refused(filters=[where("is_company", "equals", "maybe")])
+        self.refused(filters=[where("employee", "equals", "maybe")])
         self.refused(filters=[where("type", "equals", "no such option")])
         self.refused(filters=[where("create_date", "contains", "2026")])
         self.refused(filters=[where("color", "equals", "nan")])
@@ -168,6 +168,8 @@ class TestEngine(AskDataCase):
         self.refused(filters=[where("city", "equals", "Pune")])
         self.assertNotIn("\ncity (", self.engine._catalogue(self.engine._enabled()))
         with patch.object(self.env["res.partner"]._fields["ref"], "groups", "base.group_system"):
+            if hasattr(self.engine.env, "_field_access_memo"):  # Odoo 20 remembers earlier checks
+                self.engine.env._field_access_memo.clear()
             self.refused(filters=[self.mine])
             self.assertTrue(self.env["ask.data.engine"].with_user(self.env.ref("base.user_admin"))._plan(
                 definition(filters=[self.mine])))
