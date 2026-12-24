@@ -130,7 +130,7 @@ class AskDataEngine(models.AbstractModel):
         return result
 
     @api.model
-    def _fields(self, model, enabled):
+    def _usable_fields(self, model, enabled):
         """{name: description} of the fields of ``model`` this user can read and Odoo can search.
 
         ``fields_get`` leaves out fields restricted to groups the user is not in.
@@ -156,7 +156,7 @@ class AskDataEngine(models.AbstractModel):
         lines = []
         for model, (hint, _hidden) in enabled.items():
             lines.append("\n%s | %s | %s" % (model, self._model_label(model), hint))
-            for name, info in sorted(self._fields(model, enabled).items()):
+            for name, info in sorted(self._usable_fields(model, enabled).items()):
                 text = "%s (%s, %s" % (name, info["string"], info["type"])
                 if info["type"] in RELATIONS:
                     text += " -> " + info["relation"]
@@ -277,7 +277,7 @@ class AskDataEngine(models.AbstractModel):
         model = definition["model"]
         if model not in enabled:
             raise DefinitionError(_("'%s' is not a model you can ask about.", model))
-        known = self._fields(model, enabled)
+        known = self._usable_fields(model, enabled)
         plan = {"model": model, "label": self._model_label(model), "title": definition["title"],
                 "words": [], "notes": [], "chart": definition["chart"], "asked_limit": definition["limit"]}
 
@@ -436,7 +436,7 @@ class AskDataEngine(models.AbstractModel):
                 current = info["relation"] if info["type"] == "many2one" else None
                 if current not in enabled:
                     raise DefinitionError(_("'%s' leads to a model you cannot ask about.", path))
-            _name, info = self._field(self._fields(current, enabled), step, current)
+            _name, info = self._field(self._usable_fields(current, enabled), step, current)
             labels.append(info["string"])
         label, kind = " > ".join(labels), info["type"]
 
@@ -704,7 +704,7 @@ class AskDataEngine(models.AbstractModel):
             for column in plan["columns"]:
                 value = record[column["field"]]
                 if column["type"] in RELATIONS:
-                    text = ", ".join(self._name(r) for r in value[:10])
+                    text = ", ".join(self._record_name(r) for r in value[:10])
                 elif column["type"] == "monetary":
                     name = record._fields[column["field"]].get_currency_field(record)
                     text = self._format("monetary", value, record[name] if name else None)
@@ -732,7 +732,7 @@ class AskDataEngine(models.AbstractModel):
         return None, False
 
     # ---------------------------------------------------------------- texts of values
-    def _name(self, record):
+    def _record_name(self, record):
         try:
             return record.display_name or ""
         except AccessError:
@@ -748,7 +748,7 @@ class AskDataEngine(models.AbstractModel):
         _ = compat.translator(self.env)
         kind = group["type"]
         if kind in RELATIONS:
-            return {"value": value.id or None, "text": self._name(value) if value else _("Not set")}
+            return {"value": value.id or None, "text": self._record_name(value) if value else _("Not set")}
         if kind == "boolean":
             return {"value": bool(value), "text": _("Yes") if value else _("No")}
         if kind in DATES:

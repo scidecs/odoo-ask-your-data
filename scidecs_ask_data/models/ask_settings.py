@@ -19,7 +19,7 @@ class AskDataSettings(models.TransientModel):
     api_key = fields.Char("API Key", compute="_compute_api_key", inverse="_inverse_api_key")
     key_saved = fields.Boolean(compute="_compute_provider_info")
     remove_key = fields.Boolean("Remove the Saved Key")
-    ai_model = fields.Char("AI Model", compute="_compute_provider_info", store=True, readonly=False,
+    ai_model = fields.Char("AI Model", compute="_compute_ai_model", store=True, readonly=False,
                            help="Leave empty to use the default shown. Any model name of the provider can be entered.")
     default_model = fields.Char(compute="_compute_provider_info")
     base_url = fields.Char("Server Address", default=lambda s: get_param(s.env, "base_url"))
@@ -35,8 +35,12 @@ class AskDataSettings(models.TransientModel):
     def _compute_provider_info(self):
         for rec in self:
             rec.key_saved = bool(get_param(rec.env, "api_key.%s" % rec.provider))
-            rec.ai_model = get_param(rec.env, "model.%s" % rec.provider) or False
             rec.default_model = DEFAULT_MODELS.get(rec.provider) or False
+
+    @api.depends("provider")
+    def _compute_ai_model(self):
+        for rec in self:
+            rec.ai_model = get_param(rec.env, "model.%s" % rec.provider) or False
 
     def _compute_api_key(self):
         self.api_key = False
