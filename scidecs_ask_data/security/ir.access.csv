@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_ask_data_usage_settings,ask.data.usage.settings,ask.data.usage.settings,base.group_system,crud,
