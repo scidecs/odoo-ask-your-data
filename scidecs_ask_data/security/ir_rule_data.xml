@@ -1,3 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="rule_question_own" model="ir.rule">
+        <field name="name">Ask Your Data: own questions</field>
+        <field name="model_id" ref="model_ask_data_question"/>
+        <field name="groups" eval="[(4, ref('group_ask_data_user'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_question_shared" model="ir.rule">
+        <field name="name">Ask Your Data: read shared reports</field>
+        <field name="model_id" ref="model_ask_data_question"/>
+        <field name="groups" eval="[(4, ref('group_ask_data_user'))]"/>
+        <field name="domain_force">[('shared', '=', True)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_question_company" model="ir.rule">
+        <field name="name">Ask Your Data: own companies</field>
+        <field name="model_id" ref="model_ask_data_question"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

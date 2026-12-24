@@ -1,2 +1,9 @@
 id,name,model_id,group_id/id,operation,domain
+access_ask_data_question_own,Ask Your Data: own questions,ask.data.question,group_ask_data_user,crud,"[('user_id', '=', user.id)]"
+access_ask_data_question_shared,Ask Your Data: read shared reports,ask.data.question,group_ask_data_user,r,"[('shared', '=', True)]"
+rule_question_company,Ask Your Data: own companies,ask.data.question,,crud,"[('company_id', 'in', company_ids)]"
+access_ask_data_model_user,Ask Your Data: models,ask.data.model,group_ask_data_user,r,
+access_ask_data_model_system,Ask Your Data: manage models,ask.data.model,base.group_system,crud,
+access_ask_data_request_system,Ask Your Data: AI requests,ask.data.request,base.group_system,r,
+access_ask_data_settings_system,Ask Your Data: settings,ask.data.settings,base.group_system,crud,
 access_ask_data_usage_settings,ask.data.usage.settings,ask.data.usage.settings,base.group_system,crud,
