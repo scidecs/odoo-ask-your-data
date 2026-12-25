@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 import json
+import re
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user, tagged
 
+from ..models import ask_render
 from ..models.ask_provider import ProviderError, set_param
 from .common import AskDataCase, definition, where
 
@@ -244,6 +246,18 @@ class TestQuestion(AskDataCase):
         result = self.ask().result
         self.assertIn("polyline", result)
         self.assertEqual(result.count("<circle"), 4, "Months without records are drawn as zero")
+
+    def test_line_chart_figures_stay_clear_of_the_line(self):
+        def figures(*values):
+            svg = str(ask_render.over_time([("p%d" % i, v, str(v)) for i, v in enumerate(values)], "Sales"))
+            axis = float(re.search(r"<line [^>]*y1='([\d.]+)'", svg)[1])
+            return axis, {t: (float(y), side) for y, side, t in re.findall(
+                r"<text x='[\d.]+' y='([\d.]+)' text-anchor='(\w+)'[^>]*>(\d+)</text>", svg)}
+        axis, found = figures(400, 10, 300, 200, 100)
+        self.assertGreater(found["10"][0], axis, "A dip near the axis is labelled below the axis")
+        self.assertLess(found["10"][0], 285, "and above the names of the months")
+        self.assertEqual((found["300"][1], found["200"][1]), ("middle", "start"))
+        self.assertEqual(figures(100, 200, 300)[1]["200"][1], "end")
 
     def test_usage_counts_only(self):
         self.fake_ai(definition())
