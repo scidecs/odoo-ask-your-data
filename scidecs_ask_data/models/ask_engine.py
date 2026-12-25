@@ -413,7 +413,7 @@ class AskDataEngine(models.AbstractModel):
             "avg": _("Average %s", label),
             "min": _("Lowest %s", label),
             "max": _("Highest %s", label),
-            "count_distinct": _("Different values of %s", label),
+            "count_distinct": _("Distinct count of %s", label),
         }[aggregate]
 
     def _interval_label(self, interval):

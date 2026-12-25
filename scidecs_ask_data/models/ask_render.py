@@ -67,7 +67,11 @@ def bars(points, label):
 
 def over_time(points, label, kind="line", low_text="", high_text=""):
     """Line or columns along a time axis."""
-    width, height, left, right, top, bottom = 820, 300, 20, 20, 30, 34
+    # In a dip of the line the figure goes below the point, where nothing crosses it.
+    show_values = len(points) <= 13
+    around = [[points[j][1] for j in (i - 1, i + 1) if 0 <= j < len(points)] for i in range(len(points))]
+    dips = {i for i, p in enumerate(points) if kind == "line" and show_values and around[i] and p[1] < min(around[i])}
+    width, height, left, right, top, bottom = 820, 300, 20, 20, 30, 52 if dips else 34
     low, high = min(0, min(p[1] for p in points)), max(0, max(p[1] for p in points))
     scale = (height - top - bottom) / ((high - low) or 1)
     step = (width - left - right) / len(points)
@@ -81,7 +85,6 @@ def over_time(points, label, kind="line", low_text="", high_text=""):
         path = " ".join("%.1f,%.1f" % at(i, p[1]) for i, p in enumerate(points))
         parts.append(Markup("<polyline points='%s' fill='none' stroke='%s' stroke-width='2.5' stroke-linejoin='round'/>") % (path, COLOR))
     every = max(1, -(-len(points) // 12))
-    show_values = len(points) <= 13
     for i, (name, value, text) in enumerate(points):
         x, y = at(i, value)
         if kind == "line":
@@ -91,10 +94,12 @@ def over_time(points, label, kind="line", low_text="", high_text=""):
                 x - step * 0.35, min(y, zero), step * 0.7, max(abs(y - zero), 1), COLOR if value >= 0 else "#d9534f", name, text))
         if show_values:
             short = _compact(value)
-            # In a dip of the line the figure goes below the point, where nothing crosses it.
-            near = [points[j][1] for j in (i - 1, i + 1) if 0 <= j < len(points)]
-            dip = kind == "line" and near and value < min(near) and y + 22 < zero
-            parts.append(_text(x, y + 20 if dip else min(y, zero) - 9, short, "middle", 0.8))
+            below = zero + 17 if y <= zero <= y + 24 else y + 20
+            # On a slope it goes to the side where the line falls away from it.
+            falls, rises = (kind == "line" and i not in dips and 0 < i < len(points) - 1 and test
+                            for test in (points[i - 1][1] > value, points[min(i + 1, len(points) - 1)][1] > value))
+            side, shift = ("start", -4) if falls else ("end", 4) if rises else ("middle", 0)
+            parts.append(_text(x + shift, below if i in dips else min(y, zero) - 9, short, side, 0.8))
         if i % every == 0:
             parts.append(_text(x, height - 10, name, "middle", 0.8))
     return _svg(width, height, label, parts)
