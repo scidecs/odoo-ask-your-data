@@ -17,7 +17,7 @@
                     <field name="base_url" invisible="provider != 'openai_compatible'" placeholder="http://localhost:11434/v1"/>
                     <label for="api_key"/>
                     <div>
-                        <field name="api_key" password="True" class="w-100" autocomplete="new-password"/>
+                        <field name="api_key" password="True" class="w-100" placeholder="Paste the key here" autocomplete="new-password"/>
                         <div class="text-success" invisible="not key_saved">A key is saved. Leave this empty to keep it.</div>
                         <div class="text-muted" invisible="key_saved or provider != 'openai_compatible'">Only if your server asks for one.</div>
                     </div>
@@ -66,8 +66,8 @@
                     <button name="action_add_suggested" type="object" string="Add Usual Models" display="always"/>
                 </header>
                 <field name="sequence" widget="handle"/>
-                <field name="model_id"/>
-                <field name="model" optional="show"/>
+                <field name="model_id" width="200px"/>
+                <field name="model" optional="show" width="180px"/>
                 <field name="hint"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>

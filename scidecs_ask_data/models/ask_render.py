@@ -80,7 +80,7 @@ def over_time(points, label, kind="line", low_text="", high_text=""):
     if kind == "line":
         path = " ".join("%.1f,%.1f" % at(i, p[1]) for i, p in enumerate(points))
         parts.append(Markup("<polyline points='%s' fill='none' stroke='%s' stroke-width='2.5' stroke-linejoin='round'/>") % (path, COLOR))
-    every = max(1, -(-len(points) // 10))
+    every = max(1, -(-len(points) // 12))
     show_values = len(points) <= 13
     for i, (name, value, text) in enumerate(points):
         x, y = at(i, value)
@@ -91,7 +91,10 @@ def over_time(points, label, kind="line", low_text="", high_text=""):
                 x - step * 0.35, min(y, zero), step * 0.7, max(abs(y - zero), 1), COLOR if value >= 0 else "#d9534f", name, text))
         if show_values:
             short = _compact(value)
-            parts.append(_text(x, min(y, zero) - 9, short, "middle", 0.8))
+            # In a dip of the line the figure goes below the point, where nothing crosses it.
+            near = [points[j][1] for j in (i - 1, i + 1) if 0 <= j < len(points)]
+            dip = kind == "line" and near and value < min(near) and y + 22 < zero
+            parts.append(_text(x, y + 20 if dip else min(y, zero) - 9, short, "middle", 0.8))
         if i % every == 0:
             parts.append(_text(x, height - 10, name, "middle", 0.8))
     return _svg(width, height, label, parts)

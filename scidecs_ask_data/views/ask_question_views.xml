@@ -75,7 +75,7 @@
                             <div class="text-muted">
                                 <span class="badge text-bg-success me-2" invisible="not saved">Saved</span>
                                 <span class="badge text-bg-info me-2" invisible="not shared">Shared</span>
-                                <field name="question" nolabel="1" readonly="1" class="oe_inline" invisible="not question"/>
+                                <field name="question" nolabel="1" readonly="1" class="oe_inline" invisible="not question or question == name"/>
                             </div>
                         </div>
                         <h3 class="mt-3">How Odoo understood it</h3>

@@ -142,8 +142,8 @@ class AskDataQuestion(models.Model):
 
     def _explanation_html(self, plan):
         rows = Markup("").join(
-            Markup("<tr><td class='text-muted pe-3 text-nowrap'>%s</td><td>%s</td></tr>") % pair for pair in plan["words"])
-        return Markup("<table class='table table-sm table-borderless mb-0'><tbody>%s</tbody></table>") % rows
+            Markup("<tr><td class='text-muted pe-4 py-1 text-nowrap'>%s</td><td class='py-1'>%s</td></tr>") % pair for pair in plan["words"])
+        return Markup("<table class='table table-sm table-borderless w-auto mb-0'><tbody>%s</tbody></table>") % rows
 
     def _result_html(self, plan, result):
         _ = compat.translator(self.env)
@@ -164,7 +164,8 @@ class AskDataQuestion(models.Model):
             columns = groups + measures if groups else plan["columns"]
             numeric = [i for i, c in enumerate(columns) if i >= len(groups) and c["type"] in ("integer", "float", "monetary")]
             parts.append(ask_render.table(
-                [c["label"] for c in columns], result["rows"], result["totals"], _("Total"), numeric))
+                [c["label"] for c in columns], result["rows"], result["totals"],
+                _("Total of all records") if result["more"] else _("Total"), numeric))
         if result["more"] and not plan["asked_limit"]:
             notes.append(_("Only the first %s rows are shown. The total covers all records.", plan["limit"])
                          if result["totals"] else _("Only the first %s rows are shown.", plan["limit"]))
