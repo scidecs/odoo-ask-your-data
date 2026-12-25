@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Enable the usual business models that are installed, once, on installation -->
+    <function model="ask.data.model" name="_add_suggested"/>
+</odoo>

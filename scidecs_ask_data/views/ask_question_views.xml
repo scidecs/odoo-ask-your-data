@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ask_question_form" model="ir.ui.view">
+        <field name="name">ask.data.question.form</field>
+        <field name="model">ask.data.question</field>
+        <field name="arch" type="xml">
+            <form string="Ask Your Data">
+                <header>
+                    <button name="action_open_records" type="object" string="Open Records" class="btn-primary" invisible="not can_open_records"/>
+                    <button name="action_refresh" type="object" string="Refresh" invisible="state != 'done'"/>
+                    <button name="action_save_report" type="object" string="Save Report" invisible="state != 'done' or saved or not is_owner"/>
+                    <button name="action_share" type="object" string="Share" invisible="state != 'done' or shared or not is_owner"
+                            help="Colleagues can open this report. They see only what their own rights allow."/>
+                    <button name="action_unshare" type="object" string="Stop Sharing" invisible="not shared or not is_owner"/>
+                    <button name="action_unsave" type="object" string="Remove from Saved" invisible="not saved or not is_owner"/>
+                    <button name="action_edit" type="object" string="Change Question" invisible="state != 'done' or not is_owner"/>
+                    <button name="action_copy_to_mine" type="object" string="Copy to My Reports" invisible="is_owner or state != 'done'"/>
+                </header>
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <field name="is_owner" invisible="1"/>
+                    <field name="can_open_records" invisible="1"/>
+                    <field name="examples" invisible="1"/>
+                    <field name="saved" invisible="1"/>
+                    <field name="shared" invisible="1"/>
+
+                    <!-- Asking -->
+                    <div invisible="state == 'done'">
+                        <h1>What do you want to know?</h1>
+                        <field name="question" nolabel="1" readonly="not is_owner" class="fs-4"
+                               placeholder="For example: sales by salesperson last quarter"/>
+                        <div class="alert alert-warning mt-3 mb-0" role="alert" invisible="state != 'error'">
+                            <field name="error" nolabel="1" class="d-block"/>
+                        </div>
+                        <div class="mt-3">
+                            <button name="action_ask" type="object" string="Ask" class="btn-primary btn-lg px-4" invisible="not sent_to"/>
+                        </div>
+                        <p class="text-muted mt-3 mb-0" invisible="not sent_to">
+                            Sent to <field name="sent_to" nolabel="1" class="oe_inline fw-bold"/>: your question, today's date, your
+                            language and the names of Odoo models and fields. <b>Your records are never sent.</b> Do not type
+                            confidential details in the question.
+                        </p>
+                        <div class="alert alert-info mt-3 mb-0" role="status" invisible="sent_to">
+                            <b>Questions need an AI provider.</b> An administrator adds a key once in
+                            <i>Configuration &gt; Settings</i> (Google Gemini, OpenAI, Claude or a local model).
+                            The ready-made reports below work without it.
+                        </div>
+                        <div class="mt-4" invisible="not examples">
+                            <h3>Ready-made reports <small class="text-muted">no AI needed</small></h3>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <button name="action_example" type="object" class="btn-secondary" string="Sales by salesperson last quarter"
+                                        context="{'ask_example': 'sales'}" invisible="'sales,' not in (examples or '') + ','"/>
+                                <button name="action_example" type="object" class="btn-secondary" string="Sales per month this year"
+                                        context="{'ask_example': 'sales_month'}" invisible="'sales_month' not in (examples or '')"/>
+                                <button name="action_example" type="object" class="btn-secondary" string="Overdue customer invoices"
+                                        context="{'ask_example': 'invoices'}" invisible="'invoices' not in (examples or '')"/>
+                                <button name="action_example" type="object" class="btn-secondary" string="Open opportunities by stage"
+                                        context="{'ask_example': 'leads'}" invisible="'leads' not in (examples or '')"/>
+                                <button name="action_example" type="object" class="btn-secondary" string="Contacts by country"
+                                        context="{'ask_example': 'contacts'}" invisible="'contacts' not in (examples or '')"/>
+                                <button name="action_example" type="object" class="btn-secondary" string="New contacts per month"
+                                        context="{'ask_example': 'new_contacts'}" invisible="'new_contacts' not in (examples or '')"/>
+                            </div>
+                        </div>
+                        <div class="alert alert-secondary mt-4 mb-0" role="status" invisible="examples">
+                            There is nothing you can ask about yet. An administrator chooses the models in
+                            <i>Configuration &gt; Models</i>, and you need the right to read them.
+                        </div>
+                    </div>
+
+                    <!-- Answer -->
+                    <div invisible="state != 'done'">
+                        <div class="oe_title mw-100">
+                            <h1><field name="name" placeholder="Title" readonly="not is_owner"/></h1>
+                            <div class="text-muted">
+                                <span class="badge text-bg-success me-2" invisible="not saved">Saved</span>
+                                <span class="badge text-bg-info me-2" invisible="not shared">Shared</span>
+                                <field name="question" nolabel="1" readonly="1" class="oe_inline" invisible="not question or question == name"/>
+                            </div>
+                        </div>
+                        <h3 class="mt-3">How Odoo understood it</h3>
+                        <field name="explanation" nolabel="1" readonly="1"/>
+                        <h3 class="mt-4">Result</h3>
+                        <field name="result" nolabel="1" readonly="1"/>
+                    </div>
+                    <notebook invisible="state != 'done'" groups="base.group_no_one">
+                        <page string="Report Definition" name="definition">
+                            <p class="text-muted">Checked by Odoo each time the report is opened. It holds no SQL or code.</p>
+                            <field name="definition" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Details" name="details">
+                            <group>
+                                <field name="user_id"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="create_date"/>
+                                <field name="from_ai"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ask_question_list" model="ir.ui.view">
+        <field name="name">ask.data.question.list</field>
+        <field name="model">ask.data.question</field>
+        <field name="arch" type="xml">
+            <tree string="Questions" decoration-muted="state == 'error'">
+                <field name="name"/>
+                <field name="question" optional="show"/>
+                <field name="create_date" string="Asked On"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="shared" widget="boolean" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'error'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ask_question_search" model="ir.ui.view">
+        <field name="name">ask.data.question.search</field>
+        <field name="model">ask.data.question</field>
+        <field name="arch" type="xml">
+            <search string="Questions">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('question', 'ilike', self)]" string="Question"/>
+                <field name="user_id"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <filter name="shared" string="Shared" domain="[('shared', '=', True)]"/>
+                <separator/>
+                <filter name="done" string="Answered" domain="[('state', '=', 'done')]"/>
+                <filter name="error" string="Not Answered" domain="[('state', '=', 'error')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ask" model="ir.actions.act_window">
+        <field name="name">Ask Your Data</field>
+        <field name="res_model">ask.data.question</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <record id="action_saved" model="ir.actions.act_window">
+        <field name="name">Saved Reports</field>
+        <field name="res_model">ask.data.question</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('saved', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No saved reports yet</p>
+            <p>Ask a question and choose <b>Save Report</b>. A saved report runs again on today's data, without AI.</p>
+        </field>
+    </record>
+
+    <record id="action_history" model="ir.actions.act_window">
+        <field name="name">My Questions</field>
+        <field name="res_model">ask.data.question</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">You have not asked anything yet</p>
+            <p>Questions you do not save are removed after 90 days.</p>
+        </field>
+    </record>
+</odoo>
