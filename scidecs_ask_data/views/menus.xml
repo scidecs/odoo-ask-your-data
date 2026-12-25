@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_ask_data_root" name="Ask Your Data" sequence="90" groups="group_ask_data_user"
+              web_icon="scidecs_ask_data,static/description/icon.png"/>
+    <menuitem id="menu_ask" name="Ask" parent="menu_scidecs_ask_data_root" action="action_ask" sequence="10"/>
+    <menuitem id="menu_saved" name="Saved Reports" parent="menu_scidecs_ask_data_root" action="action_saved" sequence="20"/>
+    <menuitem id="menu_history" name="My Questions" parent="menu_scidecs_ask_data_root" action="action_history" sequence="30"/>
+    <menuitem id="menu_configuration" name="Configuration" parent="menu_scidecs_ask_data_root" sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_configuration" action="action_ask_settings" sequence="10"/>
+    <menuitem id="menu_models" name="Models" parent="menu_configuration" action="action_ask_models" sequence="20"/>
+    <menuitem id="menu_requests" name="AI Requests" parent="menu_configuration" action="action_ask_requests" sequence="30"/>
+</odoo>

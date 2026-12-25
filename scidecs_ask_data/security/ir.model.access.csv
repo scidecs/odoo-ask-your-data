@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ask_data_question_user,ask.data.question user,model_ask_data_question,group_ask_data_user,1,1,1,1
+access_ask_data_model_user,ask.data.model user,model_ask_data_model,group_ask_data_user,1,0,0,0
+access_ask_data_model_system,ask.data.model system,model_ask_data_model,base.group_system,1,1,1,1
+access_ask_data_request_system,ask.data.request system,model_ask_data_request,base.group_system,1,0,0,0
+access_ask_data_settings_system,ask.data.settings system,model_ask_data_settings,base.group_system,1,1,1,1
+access_ask_data_usage_settings,ask.data.usage.settings,model_ask_data_usage_settings,base.group_system,1,1,1,1

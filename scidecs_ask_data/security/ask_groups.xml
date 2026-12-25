@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_ask_data_user" model="res.groups">
+        <field name="name">Ask Your Data / User</field>
+        <field name="comment">Can ask questions with AI and use saved reports. Records stay limited to what the user may already see.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('scidecs_ask_data.group_ask_data_user'))]"/>
+    </record>
+</odoo>
