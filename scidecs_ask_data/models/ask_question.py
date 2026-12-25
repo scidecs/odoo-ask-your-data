@@ -70,7 +70,7 @@ class AskDataQuestion(models.Model):
     name = fields.Char("Title")
     question = fields.Text("Your Question", help="Ask in your own words, in any language the AI model understands.")
     state = fields.Selection(
-        [("draft", "New"), ("done", "Report"), ("error", "Not Answered")], default="draft", required=True, readonly=True, copy=True)
+        [("draft", "New"), ("done", "Report"), ("error", "Not Answered")], string="Status", default="draft", required=True, readonly=True, copy=True)
     error = fields.Char("Reason", readonly=True)
     definition = fields.Text(
         readonly=True, help="What the AI returned, checked by Odoo. It is checked again every time the report is opened.")

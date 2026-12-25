@@ -81,4 +81,6 @@ flow, access rights, record rules, several companies, limits, prompt injection a
 The app checks once a day for updates and critical fixes and shows them in *Ask Your Data > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
 record counts for this app and an alert contact if you entered one. Never questions, answers, records, amounts, or your AI API key.
-Turn it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts
+and set-up help. *Skip* sends no contact details and is not asked again. The daily report runs either way until you turn
+it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
