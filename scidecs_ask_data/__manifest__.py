@@ -16,7 +16,7 @@ report definition. Odoo checks the definition and runs it with the rights of the
 
 Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
 """,
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Productivity",
     "author": "Scidecs",
     "maintainer": "Scidecs",
