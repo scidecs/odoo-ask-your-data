@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+Clearer screens and a new store page. No change to your data or to what is sent to the AI provider.
+
+- Figures on a line chart no longer sit on top of the line
+- The *Shared* heading in the lists is no longer cut off, and *State* is now called *Status*
+- *Different values of Customer* is now called *Distinct count of Customer*
+- After an install or upgrade from Apps, an administrator can leave an email or phone number for update alerts and set-up help. It is asked once and can be skipped
+- New store page and banner
+
 ## 1.0.0 (December 2026)
 
 First release for Odoo 17, 18, 19 and 20.
